@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-    
   const form = document.getElementById("project-form");
   const projectListContainer = document.getElementById("project-list");
 
@@ -24,56 +23,64 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  function renderProjects() {
+  // HOF
+  function createProjectCard(project) {
+    const startDateYear = new Date(project.startDate).getFullYear();
+    const endDateYear = new Date(project.endDate).getFullYear();
+    const dateRange =
+      startDateYear === endDateYear
+        ? startDateYear
+        : `${startDateYear} - ${endDateYear}`;
+    return `
+      <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          ${
+            project.imageData
+              ? `<img src="${project.imageData}" class="card-img-top" alt="Project Image">`
+              : `<div class="card-img-top d-flex align-items-center justify-content-center text-muted" style="height:180px; background-color:#f0f0f0;">No Image</div>`
+          }
+          <div class="card-body">
+            <h5 class="card-title">${project.name}</h5>
+            <h6 class="card-subtitle mb-2 text-muted">${dateRange}</h6>
+            <p class="card-text">${project.description.substring(0, 80)}...</p>
+            <div class="card-actions-bottom">
+              <a class="btn btn-sm btn-dark p-2" href="detail.html?id=${
+                project.id
+              }">Detail</a>
+              <button class="btn btn-sm btn-danger p-2 delete-btn" data-id="${
+                project.id
+              }">DELETE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // HOF: Filter project berdasarkan callback
+  function filterProjects(callback) {
+    return projects.filter(callback);
+  }
+
+  // HOF: Render projects dengan map dan filter
+  function renderProjects(filterCallback) {
     projectListContainer.innerHTML = "";
 
-    if (projects.length === 0) {
+    let displayProjects =
+      typeof filterCallback === "function"
+        ? filterProjects(filterCallback)
+        : projects;
+
+    if (displayProjects.length === 0) {
       projectListContainer.innerHTML =
         '<p class="text-center text-muted col-12">Belum ada proyek ditambahkan.</p>';
       localStorage.removeItem("projects");
       return;
     }
 
-    projects.forEach((project) => {
-      const startDateYear = new Date(project.startDate).getFullYear();
-      const endDateYear = new Date(project.endDate).getFullYear();
-      const dateRange =
-        startDateYear === endDateYear
-          ? startDateYear
-          : `${startDateYear} - ${endDateYear}`; 
-
-      const cardCol = document.createElement("div");
-      cardCol.className = "col-md-4 mb-4"; 
-
-      cardCol.innerHTML = `
-                <div class="card h-100 shadow-sm">
-                    ${
-                      project.imageData
-                        ? `<img src="${project.imageData}" class="card-img-top" alt="Project Image">`
-                        : `<div class="card-img-top d-flex align-items-center justify-content-center text-muted" style="height:180px; background-color:#f0f0f0;">No Image</div>`
-                    }
-                    <div class="card-body">
-                        <h5 class="card-title">${project.name}</h5>
-                        <h6 class="card-subtitle mb-2 text-muted">${dateRange}</h6>
-                        <p class="card-text">${project.description.substring(
-                          0,
-                          80
-                        )}...</p>
-                        
-                        <div class="card-actions-bottom">
-                            <a class="btn btn-sm btn-dark p-2" href="detail.html?id=${
-                              project.id
-                            }">Detail</a>
-                            <button class="btn btn-sm btn-danger p-2 delete-btn" data-id="${
-                              project.id
-                            }">DELETE</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-      projectListContainer.appendChild(cardCol);
-    });
-    
+    // Map
+    const cardsHTML = displayProjects.map(createProjectCard).join("");
+    projectListContainer.innerHTML = cardsHTML;
     localStorage.setItem("projects", JSON.stringify(projects));
   }
 
@@ -89,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".tech-checkboxes input:checked")
     ).map((cb) => cb.value);
 
-    
     const fileInput = document.getElementById("projectImage");
     let imageData = "";
 
@@ -97,9 +103,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const file = fileInput.files[0];
       if (file.type.startsWith("image/")) {
         const reader = new FileReader();
-        
+
         reader.onload = function (ev) {
-          imageData = ev.target.result; 
+          imageData = ev.target.result;
           saveProject(
             projectName,
             startDate,
@@ -109,8 +115,8 @@ document.addEventListener("DOMContentLoaded", () => {
             imageData
           );
         };
-        reader.readAsDataURL(file); 
-        return; 
+        reader.readAsDataURL(file);
+        return;
       }
     }
 
@@ -122,9 +128,8 @@ document.addEventListener("DOMContentLoaded", () => {
       technologies,
       imageData
     );
-    
+
     function saveProject(name, start, end, desc, tech, imgData) {
-    
       if (!name || !start || !end || !desc || tech.length === 0) {
         alert("Semua field wajib diisi dan pilih minimal satu teknologi!");
         return;
@@ -141,8 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       projects.push(newProject);
-        renderProjects(); 
-        
+      renderProjects(); // render tanpa filter
       form.reset();
       document.getElementById("imagePreviewContainer").style.display = "none";
     }
@@ -152,12 +156,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.classList.contains("delete-btn")) {
       const projectId = parseInt(e.target.dataset.id);
 
-
       projects = projects.filter((p) => p.id !== projectId);
 
-      renderProjects(); 
+      renderProjects(); // render tanpa filter
     }
   });
 
+  // Contoh penggunaan filter dan callback:
+  // renderProjects((project) => project.technologies.includes("React Js")); // hanya tampilkan project React Js
   renderProjects();
 });
