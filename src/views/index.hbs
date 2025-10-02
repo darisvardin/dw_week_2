@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{name}} | Fullstack Developer</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo"><img
+            src="../assets/img/DA.png"
+            class="img-fluid rounded-top" style="width: 30px; "
+            alt="logo"/> Dev</div>
+            <button class="menu-toggle" aria-label="Toggle navigation" id="menuToggle">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+        <nav class="nav-links" id="navLinks">
+            <a href="#about">Tentang</a>
+            <a href="#projects">Projek</a>
+            <a href="#contact" class="contact-btn">Kontak</a>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <p class="greeting">Halo, saya {{name}}</p>
+            <h1 class="headline">Fullstack Developer yang Fokus pada Kinerja & Desain Modern.</h1>
+            <p class="tagline">Membangun pengalaman web yang cepat, responsif, dan intuitif menggunakan teknologi terbaru.</p>
+            
+            <div class="action-buttons">
+                <a href="#projects" class="btn btn-primary">Lihat Proyek Saya</a>
+                <a href="#contact" class="btn btn-secondary">Hubungi Saya</a>
+            </div>
+            
+            <div class="social-icons">
+                <a href="#"><img src="https://img.icons8.com/ios-filled/24/000000/linkedin.png" alt="LinkedIn"></a>
+                <a href="#"><img src="https://img.icons8.com/ios-filled/24/000000/github.png" alt="GitHub"></a>
+                <a href="#"><img src="https://img.icons8.com/ios-filled/24/000000/instagram-new.png" alt="Instagram"></a>
+            </div>
+        </div>
+        <div class="hero-image-placeholder">
+            <div class="image">
+                <img src="../assets/img/DA.png">
+                </div>
+        </div>
+    </section>
+    
+    
+    <footer>
+        <p>&copy; 2025 {{name}}. Dibuat dengan semangat.</p>
+    </footer>
+    <script>
+    // Tambahkan kode ini ke dalam tag <script> yang sudah ada
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
+            const navLinksArray = Array.from(navLinks.querySelectorAll('a'));
+
+            // Fungsi Toggle
+            const toggleMenu = () => {
+                // Toggle class 'active' pada navigasi
+                navLinks.classList.toggle('active');
+                // Optional: Tambahkan class untuk animasi ikon hamburger (silang/X)
+                menuToggle.classList.toggle('is-open'); 
+                document.body.classList.toggle('no-scroll'); // Optional: Mencegah scroll saat menu terbuka
+            };
+
+            menuToggle.addEventListener('click', toggleMenu);
+
+            // Menutup menu setelah mengklik salah satu link (user-friendly)
+            navLinksArray.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navLinks.classList.contains('active')) {
+                        toggleMenu();
+                    }
+                });
+            });
+
+            // Efek scroll header (sudah ada, tapi disajikan ulang untuk konteks)
+            window.addEventListener('scroll', () => {
+                const header = document.querySelector('header');
+                header.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+    </script>
+</body>
+</html>
