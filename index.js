@@ -1,8 +1,31 @@
 import express from "express";
 import multer from "multer";
+import pool from "./config/db-pool.js";
 
 const app = express();
 const port = 3000;
+
+// cek koneksi database
+app.get("/db", async (req, res) => {
+  try {
+    const client = await pool.connect();
+    client.release();
+    res.send(`Connected to PostgreSQL!`);
+  } catch (err) {
+    console.error("Error connecting to PostgreSQL:", err);
+    res.status(500).send("Error connecting to database");
+  }
+});
+
+// tampil database
+app.get("/projects", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM projects ORDER BY id DESC");
+    res.render("projects", { projects: result.rows });
+  } catch (err) {
+    res.status(500).send("Database error: " + err.message);
+  }
+});
 
 import fs from "fs";
 const uploadDir = "src/assets/uploads";
@@ -25,6 +48,8 @@ app.set("views", "src/views");
 
 app.use("/assets", express.static("src/assets"));
 app.use(express.urlencoded({ extended: false }));
+
+
 
 // req : dari client ke server
 // res : dari server ke client
